@@ -1,0 +1,161 @@
+% !TeX spellcheck = en_US
+\documentclass[12pt]{article}
+\usepackage{algorithm2e}
+\usepackage{amssymb,amsmath,amsfonts,eurosym,geometry,ulem,graphicx,caption,color,setspace,sectsty,subfigure,array,hyperref}
+\usepackage{makeidx}
+\usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+
+\usepackage{setspace}
+\usepackage{framed}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,citecolor=blue,urlcolor =black,linkbordercolor={1 0 0}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\normalem
+
+\onehalfspacing
+\newtheorem{theorem}{Theorem}
+\newtheorem{assumption}{Assumption}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+\newtheorem{application}{Application}
+
+\newcommand{\SZ}[1]{{\color{red}{#1}}}
+\DeclareMathOperator\supp{supp}
+
+\newtheorem{hyp}{Hypothesis}
+\newtheorem{subhyp}{Hypothesis}[hyp]
+\renewcommand{\thesubhyp}{\thehyp\alph{subhyp}}
+
+\newcommand{\red}[1]{{\color{red} #1}}
+\newcommand{\blue}[1]{{\color{blue} #1}}
+\usepackage{natbib}
+\newcolumntype{L}[1]{>{\raggedright\let\newlinearraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{C}[1]{>{\centering\let\newlinearraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\let\newlinearraybackslash\hspace{0pt}}m{#1}}
+
+\geometry{left=1in,right=1in,top=1in,bottom=1in}
+
+\usepackage{setspace}
+
+\begin{document}
+
+\begin{titlepage}
+\title{On The Large-Sample Properties of $\{0,1\}$-Cost Optimal Transport\thanks{I would like to thank Professor Pouliot as this paper was originally a project for his class. I would also like to thank Professor Kaplan, Professor Hurst, and Professor Torgovitsky for taking the time to listen to me share my ideas. I would like to thank fellow PhD students, Santiago Lacouture, Dylan Balla-Elliot, Omkar Katta and Ken Miyhara for the time they took to also listen to me present. I would like to thank the Student Applied Microeconomic Lunch for allowing me to present the paper. }}
+\author{Samuel Zhao} 
+\date{\today}
+\maketitle
+\begin{abstract}
+\noindent In this paper, I look at a growing set of techniques in econometrics that use the $\{0,1\}$-cost optimal transport as a reduced-form tool. The crucial contribution of this paper is to establish a CLT for the optimal transport problem. I show that under a multicrossing condition on the support of the data, there exists a general CLT that holds no matter how the marginals are estimated as long as a type of Donsker Result holds on the empirical measure. This condition is similar to the well-known single-crossing condition in the literature on identification of matching models (see \cite{chiappori2010mating} and \cite{fox2010nonparametric}).
+\vspace{0in}
+\noindent
+
+\bigskip
+\end{abstract}
+\setcounter{page}{0}
+\thispagestyle{empty}
+\end{titlepage}
+\pagebreak \newpage
+\doublespacing
+\section{Introduction}
+Optimal Transport with zero-one cost has been used in a variety of applications in econometrics. \cite{galichon2020optimal} use it to estimate a matching model of the marriage market. \cite{dupuy2020partial} use it to estimate a model of the marriage market with partial identification. \cite{cattaneo2022primal} use it to construct a nonparametric test of stochastic dominance. \cite{fan2022optimal} use it to construct a nonparametric test of conditional independence. \cite{callaway2021difference} use it to construct a difference-in-differences estimator that allows for general forms of treatment effect heterogeneity. \cite{callaway2023difference} extend this work to the case where there are multiple time periods and variation in treatment timing. \cite{fan2023optimal} use it to construct a nonparametric test of conditional independence.
+
+However, general large-sample properties of the estimators have not been established. This paper fills this gap. I show that the estimator is consistent no matter how the marginals are estimated. However, the central limit theorem does not share this property. I show that a CLT can be established when the marginals are estimated via the empirical measure.
+
+Furthermore, I demonstrate that under a multicrossing condition on the support of the data, there exists a general CLT that holds no matter how the marginals are estimated as long as a type of Donsker Result holds on the empirical measure. This condition is similar to the well-known single-crossing condition in the literature on identification of matching models (see \cite{chiappori2010mating} and \cite{fox2010nonparametric}).
+
+\section{Mutli-Crossing Assumption}
+Let $\mu$ and $\nu$ be two probability measures on $X$ and $Y$. Let $\Pi(\mu,\nu)$ be the set of all joint probability measures on $X\times Y$ with marginals $\mu$ and $\nu$. Let $c:X\times Y\to \mathbb{R}$ be a measurable function. The optimal transport problem is defined as
+\begin{equation}
+    OT_c(\mu,\nu)\inf_{\pi\in\Pi(\mu,\nu)} \int c(x,y)d\pi(x,y).
+\end{equation}
+The dual problem is defined as
+\begin{equation}
+    \sup_{(\varphi,\psi)\in\Phi} \int \varphi(x)d\mu(x) + \int \psi(y)d\nu(y),
+\end{equation}
+where $\Phi = \{(\varphi,\psi): \varphi(x) + \psi(y) \leq c(x,y)\}$.
+
+
+For the sake of this problem, let $c(x,y) = 1_{d(x,y) > \varepsilon}$, where $\varepsilon > 0$, and let $X=Y = K \subset \mathbb{R}$, where $K$ is a compact set. Notice that the optimal transport problem is equivalent to
+\begin{equation}
+    \inf_{\pi\in\Pi(\mu,\nu)} \pi(d(x,y) > \varepsilon).
+\end{equation}  
+and the dual problem can be reduced to, via Strassen's Theorem,
+\begin{equation}
+    \sup\{\mu(A) - \nu(A^\varepsilon): A\subset \mathbb{R} \text{ closed}\},
+\end{equation}
+where $A^\varepsilon = \{y\in\mathbb{R}: d(x,y) \leq \varepsilon \text{ for some } x\in A\}$.
+
+The goal of this section is to establish a CLT for the optimal transport problem. The first step is to establish a few assumptions. The first assumption is the $k$-crossing assumption.
+
+\begin{assumption}
+     kth- Crossing Assumption: Let $f_\mu$ and $f_\nu$ be the pdf associated with $\mu$ and $\nu$. Suppose that there exists only $k$, $x_j^*$ where $f_\nu (x_j^*) = f_\mu(x_j^*)$. 
+\end{assumption}
+
+Implied in this assumption is that measures $mu$ and $nu$ are absolutely continuous with respect to the Lebesgue measure (i.e. they have pdfs). The assumption is a generalization of the single-crossing assumption that is well-known in the matching literature. The single-crossing assumption is used to establish point identification of the matching model. The $k$-crossing assumption is a generalization of this assumption.
+
+The $k$-crossing assumption allows us to derive a useful lemma
+
+\begin{lemma}
+    Under the $k$-th crossing assumption, and suppose that $1_{d(x,y) > \varepsilon}$ the feasibility set of the dual problem of the optimal transport problem can be reduced to the class of unions of up to $k$-intervals. 
+\end{lemma}
+
+The lemma claims that the feasibility set of the dual problem can be reduced from the set of all closed sets to the set of unions of up to $k$-intervals. The result follows from Strassen's Theorem and the $k$-crossing assumption. Strassen's theorem implies that the dual problem can be reduced to the set of all closed sets. Furthermore, optimal solution of the dual problem involves maximizing $\mu(A) - \nu(A^\varepsilon)$ over all closed sets $A$. The $k$-crossing assumption implies that the difference between the two cdfs changes sign at most $k$ times. Hence, the optimal solution must be a union of up to $k$-intervals.
+
+A second assumption is the behaviour of the sequence of marginals.
+
+\begin{assumption}
+    Suppose that $\{\hat\mu_n\}$ and $\{\hat\nu_m\}$ be a sequence of empirical measures of $\mu$ and $\nu$ which satisfies $k$-th crossing assumption. Suppose that $\sqrt{n}(\hat\mu_n - \mu) \xrightarrow{d} \mathbb{G}_\mu$ and $\sqrt{m}(\hat\nu_m - \nu) \xrightarrow{d} \mathbb{G}_\nu$ over finite unions of intervals.
+\end{assumption}
+
+The assumption above is a Donsker-type result. It is well-known that the empirical measure satisfies this assumption. 
+
+\begin{theorem}
+    Under assumption 1 and assumption2, it follows that  Then, for $n,m \to \infty$ with $m/(n + m) \to \delta \in (0,1)$,
+\[
+\sqrt{\frac{nm}{n+m}} \left( \mathrm{OT}_c(\hat{\mu}_n, \hat{\nu}_m) - \mathrm{OT}_c(\mu, \nu) \right)
+\overset{\mathcal{D}}{\longrightarrow}
+\lim_{\varkappa \to 0}}\sup_{f \in \mathcal{S}_k^{\varkappa}} \left( \sqrt{\delta} \, \mathbb{G}_\mu(f) + \sqrt{1 - \delta} \, \mathbb{G}_\nu(f^c) \right).
+\]
+    where $\mathcal{S}_k^{\varkappa}:=\{A \in \mathcal{A}^k | \mu(A) - \nu(A^\varepsilon) > OT_c(\mu,\nu)-\varkappa\}$
+
+
+\end{theorem}
+
+The result follows from an application of the lemma to reduce the feasibility set of the dual problem to the class of unions of up to $k$-intervals. Then, an application of the Donsker-type result in assumption 2 yields the result via a slightly modified version of the CLT in \cite{hundrieser_unifying_2024}
+
+ \bibliographystyle{plainnat}
+  \bibliography{qcites}
+
+  \section{Appendix}
+
+  \subsection{Proof of Lemma 1}
+  Notice that under the $k$-th crossing assumption we can partition the space using each of the $x_j^*$ into intervals $(-\infty, x_0^*]$, $(x_0^*, x_1^*]$, etc. Suppose WLOG that $f_\mu(x) > f_\nu(x)$ over $(-\infty, x_0^*]$. Recall that by Strassen's Theorem (corollary 1.28 in \cite{villani_topics_2016}) we have that
+\[
+\max_{A} \mu(A) - \nu(A^\varepsilon)
+\]
+over all closed sets $A$. 
+
+We claim that the above problem can be reduced to $k$-unions of closed intervals. Through two difference claims. The first is that there are no optimal choice of $A$ that includes points where $f_\mu(x) < f_\nu(x)$. The second is that the optimal choice of $A$ is convex in regions where $f_\mu(x) > f_\nu(x)$.
+
+First, we claim that the optimal choice of $A$ is always over intervals where $f_\mu(x) \geq f_\nu(x)$ is true. 
+
+Suppose that this is not true, then we can find an improvement by removing the part of $A$ where $f_\mu(x) < f_\nu(x)$, which improves the value of the objective function. Furthermore a reduction in $A$ cannot increase $\nu(A^\varepsilon)$ since removing points from $A$ can only reduce the $\varepsilon$-expansion of $A$. Hence, we have found a contradiction.
+
+Second, we claim that the optimal choice of $A$ is convex in regions where $f_\mu(x) > f_\nu(x)$. Suppose that this is not true, then let $co(A)$ be the convex hull of $A$. Furthermore, notice that $A$ is bounded by limit points $a$ and $b$, and that $A^\varepsilon$ is bounded by $a-\varepsilon$ and $b+\varepsilon$. Notice that $\mu(co(A)) \geq \mu(A)$ since $f_\mu(x) > f_\nu(x)$ over the interval $(a,b)$. Furthermore, notice that $\nu(co(A)^\varepsilon) = \nu(A^\varepsilon)$ since the limit points of $A$ and $co(A)$ are the same. Hence, we have found a contradiction.
+
+This two claims show that over check partition the optimal choice of $A$ on that partition is a convex set. Since there are $k$ such partitions, the optimal choice of $A$ is a union of up to $k$-intervals.
+
+\subsection{Proof of Theorem 1}
+Notice that by lemma 1, we have that the feasibility set of the optimal transport problem can be reduced to closed sets that are unsions of up to $k$-intervals. It is well known that the VC dimension of these sets are finite. Hence, the class of functions $\mathcal{A}_k$ is a Donsker class. Hence, by assumption 2, we have that $\sqrt{n}(\hat\mu_n - \mu) \xrightarrow{d} \mathbb{G}_\mu$ and $\sqrt{m}(\hat\nu_m - \nu) \xrightarrow{d} \mathbb{G}_\nu$ over $\mathcal{A}_k$.
+
+The result follows from an application of the infinite dimensional delta method as in theorem 2.5 in \cite{hundrieser_unifying_2024}.
+
+\end{document}

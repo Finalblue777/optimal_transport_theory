@@ -1,0 +1,22 @@
+\begin{thebibliography}{2}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Hundrieser et~al.(2024)Hundrieser, Klatt, Munk, and Staudt]{hundrieser_unifying_2024}
+Shayan Hundrieser, Marcel Klatt, Axel Munk, and Thomas Staudt.
+\newblock A unifying approach to distributional limits for empirical optimal transport.
+\newblock \emph{Bernoulli}, 30\penalty0 (4):\penalty0 2846--2877, November 2024.
+\newblock ISSN 1350-7265.
+\newblock \doi{10.3150/23-BEJ1697}.
+\newblock URL \url{https://projecteuclid.org/journals/bernoulli/volume-30/issue-4/A-unifying-approach-to-distributional-limits-for-empirical-optimal-transport/10.3150/23-BEJ1697.full}.
+
+\bibitem[Villani(2016)]{villani_topics_2016}
+Cédric Villani.
+\newblock \emph{Topics in optimal transportation}.
+\newblock Number~58 in Graduate studies in mathematics. American Mathematical Society, Providence, Rhode Island, reprinted with corrections edition, 2016.
+\newblock ISBN 9781470467265 9780821833124.
+
+\end{thebibliography}
