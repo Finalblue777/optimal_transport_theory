@@ -4,6 +4,10 @@
 \usepackage{amssymb,amsmath,amsfonts,eurosym,geometry,ulem,graphicx,caption,color,setspace,sectsty,subfigure,array,hyperref}
 \usepackage{makeidx}
 \usepackage{amsfonts,latexsym,amsthm,amssymb,amsmath,amscd,euscript}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=newest}
 
 \usepackage{setspace}
 \usepackage{framed}
@@ -14,7 +18,6 @@
 \DeclareMathOperator*{\argmax}{arg\,max}
 \DeclareMathOperator*{\argmin}{arg\,min}
 \normalem
-
 \onehalfspacing
 \newtheorem{theorem}{Theorem}
 \newtheorem{assumption}{Assumption}
@@ -53,7 +56,7 @@
 \date{\today}
 \maketitle
 \begin{abstract}
-\noindent In this paper, I look at a growing set of techniques in econometrics that use the $\{0,1\}$-cost optimal transport as a reduced-form tool. The crucial contribution of this paper is to establish a CLT for the optimal transport problem. I show that under a multicrossing condition on the support of the data, there exists a general CLT that holds no matter how the marginals are estimated as long as a type of Donsker Result holds on the empirical measure. This condition is similar to the well-known single-crossing condition in the literature on identification of matching models (see \cite{chiappori2010mating} and \cite{fox2010nonparametric}).
+\noindent In this paper, I study a growing set of econometric techniques that rely on the $\{0,1\}$-cost optimal transport for identification. I establish a CLT under a new $k$-crossing assumption on the underlying probability measures. The $k$-crossing assumption is a restriction on the number of times that the difference between the two densities change sign. The assumption allows me to reduce the feasibility set of the dual problem of the optimal transport problem to a VC-class. Consequently, I can establish the CLT using well-known empirical process theory results.
 \vspace{0in}
 \noindent
 
@@ -65,97 +68,289 @@
 \pagebreak \newpage
 \doublespacing
 \section{Introduction}
-Optimal Transport with zero-one cost has been used in a variety of applications in econometrics. \cite{galichon2020optimal} use it to estimate a matching model of the marriage market. \cite{dupuy2020partial} use it to estimate a model of the marriage market with partial identification. \cite{cattaneo2022primal} use it to construct a nonparametric test of stochastic dominance. \cite{fan2022optimal} use it to construct a nonparametric test of conditional independence. \cite{callaway2021difference} use it to construct a difference-in-differences estimator that allows for general forms of treatment effect heterogeneity. \cite{callaway2023difference} extend this work to the case where there are multiple time periods and variation in treatment timing. \cite{fan2023optimal} use it to construct a nonparametric test of conditional independence.
+Empirical methods based on optimal transport theory are popular in econometrics. Examples include xxxx. Furthermore, many empirical techniques are be reformulated as optimal transport problems with $\{0,1\}$-cost functions. Examples include Markarov Bounds.
 
-However, general large-sample properties of the estimators have not been established. This paper fills this gap. I show that the estimator is consistent no matter how the marginals are estimated. However, the central limit theorem does not share this property. I show that a CLT can be established when the marginals are estimated via the empirical measure.
+In this paper, I study the large-sample properties of such methods. The method here requires distributional data that is absolutely continuous with respect to the Lebesgue measure with continuous marginals. While there are many empirical applications that do not satisfy these requirements, we believe that there are also many applications that do (See xxxx). Furthermore, the marginal distributions need to further satisfy a new $k$-crossing assumption introduced in this paper. The $k$-crossing assumption restricts the number of times that the difference between the two densities change sign. The assumption allows me to reduce the feasibility set of the dual problem of the optimal transport problem to a VC-class. Consequently, I establish a CLT for the empirical optimal transport cost using seminal results by \cite{hundrieser_unifying_2024}. 
 
-Furthermore, I demonstrate that under a multicrossing condition on the support of the data, there exists a general CLT that holds no matter how the marginals are estimated as long as a type of Donsker Result holds on the empirical measure. This condition is similar to the well-known single-crossing condition in the literature on identification of matching models (see \cite{chiappori2010mating} and \cite{fox2010nonparametric}).
+This paper differs from the literatures in the following ways. It first focuses on a less general case of optimal transport problems with $\{0,1\}$-cost functions and a one-dimensional support. This is in contrast to the existing literature that focuses on more general cost functions, e.g. continuous and totally bounded cost functions as in \cite{hundrieser_unifying_2024} on abstract Polish Spaces. The purpose is to focus on a class of problems that are commonly used in econometrics, and to leverage the special structure of such problems. Second, the $k$-crossing assumption is a new assumption that has not been studied in the optimal transport literature. 
 
-\section{Mutli-Crossing Assumption}
-Let $\mu$ and $\nu$ be two probability measures on $X$ and $Y$. Let $\Pi(\mu,\nu)$ be the set of all joint probability measures on $X\times Y$ with marginals $\mu$ and $\nu$. Let $c:X\times Y\to \mathbb{R}$ be a measurable function. The optimal transport problem is defined as
+Finally, the paper differs from the existing literature by focusing on imposing further restrictions on the feasibility set of the dual problem. This is in contrast to the existing literature that focuses on imposing smoothness assumptions on the cost function or the underlying probability measures. The $k$-crossing assumption allows me to reduce the feasibility set of the dual problem to a VC-class, which is crucial for establishing the CLT.
+
+The paper is organized as follows. In Section 2, I introduce the optimal transport problem and its dual formulation. I then introduce the $k$-crossing assumption and show how it allows me to reduce the feasibility set of the dual problem to a VC-class. In Section 3, I discuss the implications of the $k$-crossing assumption for establishing a CLT for the empirical optimal transport cost. I show that despite difference in the setup, the results from \cite{hundrieser_unifying_2024} can be applied to establish the CLT. In section 4, I discuss the empirical literature 
+\section{Multi-Crossing Assumption}
+Let $\mu$ and $\nu$ be probability measures on $X$ and $Y$. Denote by $\Pi(\mu,\nu)$ the set of all joint probability measures on $X \times Y$ with marginals $\mu$ and $\nu$. Let $c : X \times Y \to \mathbb{R}$ be a measurable cost function. The optimal transport problem is defined as
 \begin{equation}
-    OT_c(\mu,\nu)\inf_{\pi\in\Pi(\mu,\nu)} \int c(x,y)d\pi(x,y).
+    OT_c(\mu,\nu) \;=\; \inf_{\pi \in \Pi(\mu,\nu)} \int c(x,y) \, d\pi(x,y).
 \end{equation}
-The dual problem is defined as
+Its dual formulation of the optimal transport problem is given by (cite villani textbook)
 \begin{equation}
-    \sup_{(\varphi,\psi)\in\Phi} \int \varphi(x)d\mu(x) + \int \psi(y)d\nu(y),
+    \sup_{(\varphi,\psi) \in \Phi} \left\{ \int \varphi(x) \, d\mu(x) \;+\; \int \psi(y) \, d\nu(y) \right\},
 \end{equation}
-where $\Phi = \{(\varphi,\psi): \varphi(x) + \psi(y) \leq c(x,y)\}$.
-
-
-For the sake of this problem, let $c(x,y) = 1_{d(x,y) > \varepsilon}$, where $\varepsilon > 0$, and let $X=Y = K \subset \mathbb{R}$, where $K$ is a compact set. Notice that the optimal transport problem is equivalent to
+where 
+\[
+    \Phi = \{ (\varphi,\psi) : \varphi(x) + \psi(y) \leq c(x,y) \ \text{for all } (x,y) \in X \times Y \}.
+\]
+The above formulation is the abstract formulation of the primal and dual optimal transport problems. In the rest of the paper, I focus on a specific class of cost functions and probability measures. Let $c(x,y) = \mathbf{1}_{\{d(x,y) > \varepsilon\}}$, where $\varepsilon > 0$ and where $d(x,y)$ is a metric, and let $X = Y = K \subset \mathbb{R}$. In this case, the primal problem can be reduced to the following (cite villani textbook). 
 \begin{equation}
-    \inf_{\pi\in\Pi(\mu,\nu)} \pi(d(x,y) > \varepsilon).
-\end{equation}  
-and the dual problem can be reduced to, via Strassen's Theorem,
-\begin{equation}
-    \sup\{\mu(A) - \nu(A^\varepsilon): A\subset \mathbb{R} \text{ closed}\},
+    \inf_{\pi \in \Pi(\mu,\nu)} \; \pi\bigl(d(x,y) > \varepsilon\bigr).
 \end{equation}
-where $A^\varepsilon = \{y\in\mathbb{R}: d(x,y) \leq \varepsilon \text{ for some } x\in A\}$.
+By Strassen's Theorem (cite villani textbook), the dual problem can be further reduced to 
+\begin{equation}
+    \sup \bigl\{ \mu(A) - \nu(A^\varepsilon) : A \subset \mathbb{R} \ \text{closed} \bigr\},
+\end{equation}
+where 
+\[
+    A^\varepsilon = \{\, y \in \mathbb{R} : d(x,y) \leq \varepsilon \ \text{for some } x \in A \,\}.
+\]
 
-The goal of this section is to establish a CLT for the optimal transport problem. The first step is to establish a few assumptions. The first assumption is the $k$-crossing assumption.
+Notice that the feasibility set of the dual problem is the collection of all closed sets. This is a very large class of sets, which makes it difficult to establish large-sample properties of the empirical optimal transport cost. To address this issue, we impose further restrictions on the underlying probability measures. In particular,  we impose restrictions on the number of times that the difference between the two densities change sign.
 
 \begin{assumption}
-     kth- Crossing Assumption: Let $f_\mu$ and $f_\nu$ be the pdf associated with $\mu$ and $\nu$. Suppose that there exists only $k$, $x_j^*$ where $f_\nu (x_j^*) = f_\mu(x_j^*)$. 
+    (k-crossing):Let $\mu$ and $\nu$ be probability measures on $K \subset \mathbb{R}$ that are 
+absolutely continuous with respect to Lebesgue measure, with continuous densities 
+$f_\mu$ and $f_\nu$.
+
+Define the equality set
+\[
+E := \{ z \in K : f_\mu(z) = f_\nu(z) \}.
+\]
+
+Assume that $Z$ has exactly $k$ connected components $D_1,\dots,D_k$, which are
+pairwise disjoint, and
+\[
+E = \bigcup_{i=1}^k D_i.
+\]
+(Each $D_i$ may be a singleton or a non-degenerate interval.)
 \end{assumption}
 
-Implied in this assumption is that measures $mu$ and $nu$ are absolutely continuous with respect to the Lebesgue measure (i.e. they have pdfs). The assumption is a generalization of the single-crossing assumption that is well-known in the matching literature. The single-crossing assumption is used to establish point identification of the matching model. The $k$-crossing assumption is a generalization of this assumption.
-
-The $k$-crossing assumption allows us to derive a useful lemma
+The above assumption imposes that $\mu$ and $\nu$ are absolutely continuous with respect to the Lebesgue measure with continuous densities. Furthermore, we impose that there exists only a finite number of regions where the two densities are equal. Hence there is a finite number of crossing regions where the difference between the two densities change sign. The following lemma is a direct implication of the $k$-crossing assumption and illustrates this result.
 
 \begin{lemma}
-    Under the $k$-th crossing assumption, and suppose that $1_{d(x,y) > \varepsilon}$ the feasibility set of the dual problem of the optimal transport problem can be reduced to the class of unions of up to $k$-intervals. 
+    Under the $k$-crossing assumption, let  $x_0^* < x_1^* < \ldots < x_k^*$ of $K$ such that 
+    \begin{enumerate}
+        \item $\partial D_i = x_{i-1}^*$ if $D_i$ is a singleton, for $i=1,2,\ldots,k$,
+        \item $\partial D_i = \{x_{i-1}^*, x_i^*\}$ if $D_i$ is a non-degenerate interval, for $i=1,2,\ldots,k$.
+    \end{enumerate}
+    then if for all $j$, $(x_i^*, x_{i+1}^*) \not\subset D_j$, then either $f_\mu(x) > f_\nu(x)$ for all $x \in (x_i^*, x_{i+1}^*)$, or $f_\mu(x) < f_\nu(x)$ for all $x \in (x_i^*, x_{i+1}^*)$ in the interval.
 \end{lemma}
 
-The lemma claims that the feasibility set of the dual problem can be reduced from the set of all closed sets to the set of unions of up to $k$-intervals. The result follows from Strassen's Theorem and the $k$-crossing assumption. Strassen's theorem implies that the dual problem can be reduced to the set of all closed sets. Furthermore, optimal solution of the dual problem involves maximizing $\mu(A) - \nu(A^\varepsilon)$ over all closed sets $A$. The $k$-crossing assumption implies that the difference between the two cdfs changes sign at most $k$ times. Hence, the optimal solution must be a union of up to $k$-intervals.
+The above lemma states that we can partition the space at the boundary points of the regions where the two densities are equal. In each partition, the difference between the two densities must have a constant sign. In other words, the space can be partitioned into different regions where the difference between the two densities either remains positive, negative, or zero.
 
-A second assumption is the behaviour of the sequence of marginals.
+This result will be useful in restricting the class of sets that we need to consider in the dual problem. The particular class in question is introduced below. 
 
-\begin{assumption}
-    Suppose that $\{\hat\mu_n\}$ and $\{\hat\nu_m\}$ be a sequence of empirical measures of $\mu$ and $\nu$ which satisfies $k$-th crossing assumption. Suppose that $\sqrt{n}(\hat\mu_n - \mu) \xrightarrow{d} \mathbb{G}_\mu$ and $\sqrt{m}(\hat\nu_m - \nu) \xrightarrow{d} \mathbb{G}_\nu$ over finite unions of intervals.
-\end{assumption}
-
-The assumption above is a Donsker-type result. It is well-known that the empirical measure satisfies this assumption. 
-
-\begin{theorem}
-    Under assumption 1 and assumption2, it follows that  Then, for $n,m \to \infty$ with $m/(n + m) \to \delta \in (0,1)$,
+\begin{definition}[Class $\mathcal{A}_k$]
+Let $K \subset \mathbb{R}$ denote the support of $\mu$ and $\nu$.  
+Define $\mathcal{A}_k$ as the collection of all subsets of $K$ that can be 
+written as a finite union of at most $k$ disjoint closed intervals, i.e.
 \[
-\sqrt{\frac{nm}{n+m}} \left( \mathrm{OT}_c(\hat{\mu}_n, \hat{\nu}_m) - \mathrm{OT}_c(\mu, \nu) \right)
-\overset{\mathcal{D}}{\longrightarrow}
-\lim_{\varkappa \to 0}}\sup_{f \in \mathcal{S}_k^{\varkappa}} \left( \sqrt{\delta} \, \mathbb{G}_\mu(f) + \sqrt{1 - \delta} \, \mathbb{G}_\nu(f^c) \right).
+\mathcal{A}_k
+:= \left\{
+A \subset K : 
+A = \bigcup_{j=1}^{m} [a_j,b_j],\;
+1 \le m \le k,\;
+-\infty \le a_i < b_i\le \infty, i = 1,2,\ldots,k
+\right\}.
 \]
-    where $\mathcal{S}_k^{\varkappa}:=\{A \in \mathcal{A}^k | \mu(A) - \nu(A^\varepsilon) > OT_c(\mu,\nu)-\varkappa\}$
+In particular, each $A \in \mathcal{A}_k$ consists of at most $k$ connected 
+components, each of which is an interval.
+\end{definition}
+
+The above definition introduces the class $\mathcal{A}_k$, which is the collection of all subsets of $K$ that can be written as a finite union of at most $k$ disjoint closed intervals.The following is an important and well-known property of the class $\mathcal{A}_k$. Restated for the sake of completeness. 
+
+\begin{lemma}
+$\mathcal{A}_k$ has finite VC dimension.
+\end{lemma}
+\begin{proof}
+We claim that $\mathcal{A}_k$ cannot shatter any set of $2k+1$ points.
+Let $\{x_1,\dots,x_{2k+1}\} \subset K$ be $2k+1$ points in increasing order.
+Consider the labeling that assigns label $1$ to every other point starting 
+from $x_1$, i.e.
+\[
+Y_i = 
+\begin{cases}
+1, & i \text{ odd},\\
+0, & i \text{ even},
+\end{cases}
+\qquad i=1,\dots,2k+1.
+\]
+If this labeling were realizable by some $A \in \mathcal{A}_k$, then $A$ 
+would have to contain each $x_{2j-1}$, $j=1,\dots,k+1$, and exclude each 
+$x_{2j}$, $j=1,\dots,k$. Since there is at least one point labeled $0$ 
+between any two consecutive points labeled $1$, each interval component of 
+$A$ can contain at most one $x_{2j-1}$. Thus $A$ must have at least $k+1$ 
+disjoint interval components. This contradicts the definition of 
+$\mathcal{A}_k$ as the class of unions of at most $k$ intervals.
+Hence $\mathcal{A}_k$ cannot shatter any set of size $2k+1$, so its VC 
+dimension is at most $2k$, and in particular finite.
+\end{proof}
+
+It is also well-known that empirical measures satisfies the Donsker property over VC-classes (cite van der Vaart and Wellner). The following lemma links both the crossing assumption and the class $\mathcal{A}_k$.
+
+\begin{lemma}
+    Under the $k$-crossing assumption, 
+    \[
+    \max_{A- \text{closed}} \bigl( \mu(A) - \nu(A^\varepsilon) \bigr)
+    \;=\; \max_{A \in \mathcal{A}_k} \bigl( \mu(A) - \nu(A^\varepsilon) \bigr).
+    \]
+\end{lemma}
+
+In other words, lemma 3 states the optimal value of the dual problem remains the same if we restrict the feasibility set from all closed sets to the class $\mathcal{A}_k$. The proof leverages results in lemma 1. The general strategy is perform a characterization of the optimal overs over each different region. By lemma 1, we can partition the space into regions where the difference between the two densities either remains positive, negative, or zero. In regions where the difference is positive, the optimal set must be convex up to sets of measure zero. If this was not true than an improvement can be found by replacing the non-convex set with its convex hull.
 
 
-\end{theorem}
 
-The result follows from an application of the lemma to reduce the feasibility set of the dual problem to the class of unions of up to $k$-intervals. Then, an application of the Donsker-type result in assumption 2 yields the result via a slightly modified version of the CLT in \cite{hundrieser_unifying_2024}
+\begin{tikzpicture}
+\begin{axis}[
+    width=11cm,
+    height=7cm,
+    xlabel={$x$},
+    ylabel={density},
+    grid=both,
+    axis lines=left,
+    ymin=-0.05,
+    ymax=0.45,
+    xmin=-3,
+    xmax=3,
+    legend style={at={(0.97,0.97)},anchor=north east}
+]
 
- \bibliographystyle{plainnat}
-  \bibliography{qcites}
+% --- two densities that cross ---
+
+% f1(x) = N(0,1)
+\addplot[
+    domain=-3:3,
+    samples=300,
+    thick
+] {1/sqrt(2*pi) * exp(-x^2/2)};
+\addlegendentry{$f_1$}
+
+% f2(x) = N(1,1.3^2)
+\addplot[
+    domain=-3:3,
+    samples=300,
+    thick,
+    dashed
+] {1/(1.3*sqrt(2*pi)) * exp(-(x-1)^2/(2*1.3^2))};
+\addlegendentry{$f_2$}
+
+% --- parameters for intervals ---
+% R = [a1,b1] ∪ [a2,b2]
+% R^ε = (a1-ε,b1+ε) ∪ (a2-ε,b2+ε)
+\pgfmathsetmacro{\aone}{-2.0}
+\pgfmathsetmacro{\bone}{-0.8}
+\pgfmathsetmacro{\atwo}{0.1}
+\pgfmathsetmacro{\btwo}{0.7}
+\pgfmathsetmacro{\eps}{0.3}
+
+% --- epsilon-neighborhood R^ε (drawn as thicker bars around the axis) ---
+
+% first component of R^ε
+\addplot[
+    ultra thick,
+    draw=black!40
+] coordinates {(\aone-\eps,0) (\bone+\eps,0)};
+
+% second component of R^ε
+\addplot[
+    ultra thick,
+    draw=black!40
+] coordinates {(\atwo-\eps,0) (\btwo+\eps,0)};
+
+% --- original set R (shorter bars on top of R^ε) ---
+
+% first component of R
+\addplot[
+    line width=2pt,
+    draw=black
+] coordinates {(\aone,0) (\bone,0)};
+
+% second component of R
+\addplot[
+    line width=2pt,
+    draw=black
+] coordinates {(\atwo,0) (\btwo,0)};
+
+% --- vertical guides marking endpoints of R ---
+
+\addplot[densely dotted] coordinates {(\aone,0) (\aone,0.2)};
+\addplot[densely dotted] coordinates {(\bone,0) (\bone,0.2)};
+\addplot[densely dotted] coordinates {(\atwo,0) (\atwo,0.2)};
+\addplot[densely dotted] coordinates {(\btwo,0) (\btwo,0.2)};
+
+% --- labels ---
+
+\node at (axis cs:-1.4,-0.03) {$R$};
+\node at (axis cs:0.4,-0.03) {$R$};
+
+\node at (axis cs:-1.4,0.03) {$R^\varepsilon$};
+\node at (axis cs:0.4,0.03) {$R^\varepsilon$};
+
+\end{axis}
+\end{tikzpicture}
+
+
+
+In regions where the difference is negative, the optimal set must be convex near the boundaries of the region where the difference is positive and connected to one of the optimal sets in that region where the difference is positive. Here nearness is determined by the size of the $\varepsilon$ in the cost function. The intuition is that near those regions, the $\varepsilon$-expansion of the optimal set in the region where the difference is positive might cover some parts of the region where the difference is negative. Hence some of the cost of choosing a set in the negative region is already covered by the $\varepsilon$-expansion of the optimal set in the positive region. These sets should be connected for similar reasons as in the positive difference case. 
+
+Finally, in regions where the difference is zero, the optimal set is indeterminate. Any closed set in those regions will not affect the objective function. Combining these results, we can see that the optimal set can be written as a union of at most a $k+1$ intervals. The full proof is in the appendix.
+
+\section{Implications}
+The $k$-crossing assumption has important implications for establishing a CLT for the empirical optimal transport cost. In particular, it allows us to reduce the feasibility set of the dual problem to a VC-class. This is crucial because it allows us to apply well-known empirical process theory results to establish the CLT. Despite the difference in setup, the results from \cite{hundrieser_unifying_2024} can be applied to establish the CLT. 
+
+In \cite{hundrieser_unifying_2024}, the authors establish a CLT for empirical optimal transport costs under a continuous and totally bounded cost function. Continuity is important because it ensures that the feasibility set of functions is upper-semicontinuous, and measurable. 
+
+Despite the fact that the cost function is discontinuous, the feasibility set of the dual problem is simply a finite union of intervals, which is measurable. Since these intervals are closed, the feasibility set is also upper-semicontinuous. Thus, the results from \cite{hundrieser_unifying_2024} can be applied to establish the CLT once we have established that the feasibility set can be reduced to $\mathcal{A}_k$. This also allows us to use the $k$ out of $n$ bootstrap to estimate the asymptotic variance of the empirical optimal transport cost. 
+
+
+
+
 
   \section{Appendix}
 
-  \subsection{Proof of Lemma 1}
-  Notice that under the $k$-th crossing assumption we can partition the space using each of the $x_j^*$ into intervals $(-\infty, x_0^*]$, $(x_0^*, x_1^*]$, etc. Suppose WLOG that $f_\mu(x) > f_\nu(x)$ over $(-\infty, x_0^*]$. Recall that by Strassen's Theorem (corollary 1.28 in \cite{villani_topics_2016}) we have that
+  
+
+  \subsection{Proof of Lemma 3}
+Notice that under the $k$-crossing assumption, we can partition the space at the points $\{x_j^*\}$ into intervals 
+$(-\infty, x_0^*], (x_0^*, x_1^*], \ldots$. 
+Without loss of generality, assume that $f_\mu(x) > f_\nu(x)$ on $(-\infty, x_0^*]$. 
+By Strassen's Theorem (Corollary~1.28 in \cite{villani_topics_2016}), we have
 \[
-\max_{A} \mu(A) - \nu(A^\varepsilon)
+    \max_{A- \text{closed}} \bigl( \mu(A) - \nu(A^\varepsilon) \bigr),
 \]
-over all closed sets $A$. 
 
-We claim that the above problem can be reduced to $k$-unions of closed intervals. Through two difference claims. The first is that there are no optimal choice of $A$ that includes points where $f_\mu(x) < f_\nu(x)$. The second is that the optimal choice of $A$ is convex in regions where $f_\mu(x) > f_\nu(x)$.
 
-First, we claim that the optimal choice of $A$ is always over intervals where $f_\mu(x) \geq f_\nu(x)$ is true. 
+\textbf{Step 1.}  The optimal set $A^*$ is convex up to sets of measure zero on regions where $f_\mu(x) > f_\nu(x)$. 
 
-Suppose that this is not true, then we can find an improvement by removing the part of $A$ where $f_\mu(x) < f_\nu(x)$, which improves the value of the objective function. Furthermore a reduction in $A$ cannot increase $\nu(A^\varepsilon)$ since removing points from $A$ can only reduce the $\varepsilon$-expansion of $A$. Hence, we have found a contradiction.
+Without loss of generality, consider $f_\mu(x) > f_\nu(x)$ for all $x \in (x_i,x_{i+1})$. Suppose that optimal set $A$ restricted to $(x_i,x_{i+1})$ is not convex. Call this restricted set $R$. Let $\operatorname{co}(R)$ denote the convex hull of $R$, bounded by limit points $r_a$ and $r_b$. Then $R^\varepsilon$ and $\operatorname{co}(R)^\varepsilon$ are both bounded by $r_a-\varepsilon$ and $r_b+\varepsilon$. 
 
-Second, we claim that the optimal choice of $A$ is convex in regions where $f_\mu(x) > f_\nu(x)$. Suppose that this is not true, then let $co(A)$ be the convex hull of $A$. Furthermore, notice that $A$ is bounded by limit points $a$ and $b$, and that $A^\varepsilon$ is bounded by $a-\varepsilon$ and $b+\varepsilon$. Notice that $\mu(co(A)) \geq \mu(A)$ since $f_\mu(x) > f_\nu(x)$ over the interval $(a,b)$. Furthermore, notice that $\nu(co(A)^\varepsilon) = \nu(A^\varepsilon)$ since the limit points of $A$ and $co(A)$ are the same. Hence, we have found a contradiction.
+Notice that
+\begin{align*}
+    \mu(R) - \nu(R^\varepsilon) & = \mu(R) - \nu(\underline{(R)^\varepsilon}) - \nu([r_a-\varepsilon, r_a]) - \nu([r_b, r_b + \varepsilon])\\
+    & < \mu(\underline{(R)^\varepsilon}) - \nu(\underline{(R)^\varepsilon}) - \nu([r_a-\varepsilon, r_a]) - \nu([r_b, r_b + \varepsilon])\\ 
+    & \leq\mu(\operatorname{co}(R)) - \nu(\operatorname{co}(R)^\varepsilon) 
+\end{align*}
+where $\underline{(R)^\varepsilon}):= R^\varepsilon \setminus \left([r_a-\varepsilon, r_a] \cup [r_b, r_b + \varepsilon]\right)$. 
 
-This two claims show that over check partition the optimal choice of $A$ on that partition is a convex set. Since there are $k$ such partitions, the optimal choice of $A$ is a union of up to $k$-intervals.
+The first inequality follows from the fact that $R$ is a strict subset of $\underline{(R)^\varepsilon}$ and that $f_\mu(x) > f_\nu(x)$ for all $x\in(x_i,x_{i+1})$. The second inequality follows from the fact that $\underline{(R)^\varepsilon} \subset \operatorname{co}(R)$ and that $f_\mu(x) > f_\nu(x)$ for all $x\in(x_i,x_{i+1})$.
 
-\subsection{Proof of Theorem 1}
-Notice that by lemma 1, we have that the feasibility set of the optimal transport problem can be reduced to closed sets that are unsions of up to $k$-intervals. It is well known that the VC dimension of these sets are finite. Hence, the class of functions $\mathcal{A}_k$ is a Donsker class. Hence, by assumption 2, we have that $\sqrt{n}(\hat\mu_n - \mu) \xrightarrow{d} \mathbb{G}_\mu$ and $\sqrt{m}(\hat\nu_m - \nu) \xrightarrow{d} \mathbb{G}_\nu$ over $\mathcal{A}_k$.
+\textbf{Step 2.A.}  Suppose that $D$ is a subset where $f_\mu(x) < f_\nu(x)$. Let $I$ be the optimal choice of $A^*$ restricted to regions where  $f_\mu(x) > f_\nu(x)$. Consider the case that $I^\varepsilon \cap D^\varepsilon$ has measure zero. Notice that 
+\[
+\mu(D) - \nu(D^\varepsilon) <0
+\]
+Hence, removing $D$ from $A^*$ will strictly increase the objective function. Thus, optimal $A^*$ has zero measure in regions where $f_\mu(x) < f_\nu(x)$ $I^\varepsilon \cap D^\varepsilon$ has measure zero 
 
-The result follows from an application of the infinite dimensional delta method as in theorem 2.5 in \cite{hundrieser_unifying_2024}.
+\textbf{Step 2.B.} Consider the case that $I^\varepsilon \cap D^\varepsilon$ has positive measure. In particular, there exists an $i$ such that let $I_i^\varepsilon\cap D^\varepsilon$ has positive measure. Suppose that $D$ is in partition $(x_i^*, x_{i+1}^*)$ and let $I_i$ be in parition $(x_{i-1}^*, x_i^*)$. Notice that 
+\[
+\mu(I_i) + \mu(D) 
+\]
+can be improved by replacing $I_i$ and $D$ with $co(I_i \cup D)$ in $A^*$ if $D$ and $I_i$ are disjoint by more than a set of measure zero. 
+
+We claim that $\nu(co(I_i \cup D)^\varepsilon) = \nu(I_i^\varepsilon \cup D^\varepsilon)$. To see this, notice that since $I_i$ and $D$ are disjoint by more than a set of measure zero, then $co(I_i \cup D)^\varepsilon$ contains the interval between the two sets. However, since $I_i^\varepsilon \cap D^\varepsilon$ has positive measure, then the interval between the two sets is already contained in $I_i^\varepsilon \cup D^\varepsilon$. Thus, $\nu(co(I_i \cup D)^\varepsilon) = \nu(I_i^\varepsilon \cup D^\varepsilon)$. 
+
+\textbf{Step 3.} Combining steps 1 and 2, we have shown that if $A^*$ is an optimal set,then it must be convex in regions where $f_\mu(x) > f_\nu(x)$. Furthermore, it must be connected in regions where $f_\mu(x) < f_\nu(x)$ to sets $I_i$. Since there are at most $k$ crossing points, then $A^*$ can be written as a union of at most $k$ intervals.
+
+
+
+\bibliographystyle{plainnat}
+\bibliography{qcites}
 
 \end{document}
